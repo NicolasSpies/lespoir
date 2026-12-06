@@ -49,7 +49,15 @@ Schriften: selbst ausgeliefert (kein Google Fonts)
 
 Namensräume und Schemas (`www.w3.org`, `schema.org`, `www.sitemaps.org`) sind Kennungen, keine Abrufe.
 
-Sicherheitsheader: keine Content-Security-Policy gesetzt (weder nginx noch Live-Antwort noch Code).
+## Kopfzeilen
+
+- Quelle: `deploy/nginx/lespoir.laconis.be` (gleich wie auf dem Server). Die Datei bindet `snippets/security-headers-embed.conf` ein (nosniff, Referrer-Policy, HSTS, Permissions-Policy, `X-Frame-Options: SAMEORIGIN`). nginx erbt `add_header` nicht in `location`-Blöcke mit eigenem `add_header`: die CSP steht deshalb auf Server-Ebene und in jedem der drei `location`-Blöcke (`/assets/`, Dateiendungen, `@node`). Neue `location`-Blöcke brauchen sie auch.
+- Content-Security-Policy, scharf seit 06.12.2026: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lespoir.contentcore.app; font-src 'self' data:; connect-src 'self' https://lespoir.contentcore.app; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://lespoir.contentcore.app; frame-ancestors 'self'`
+- Gemessen mit Playwright über alle 20 Seiten (Sitemap plus gefundene Links, 1440 und 375 Breite), Report-Only und scharf: 0 Verstöße. Formulare nur geladen.
+- Kein CC-Feld liefert iframe oder Video (CC-Antworten und Code geprüft, DOMPurify entfernt iframes), darum `frame-src 'none'`. Kommt je ein Video aus CC, braucht es `frame-src` (Anbieter) beziehungsweise `media-src`.
+- `unsafe-inline` bei Skripten und Stilen bleibt, weil die Seiten Inline-Skripte (Formulare, Beacons) und Inline-Stile nutzen.
+- Hinweis: der nginx-Ratenbegrenzer (`cc_general`, 30 Anfragen je Sekunde) antwortet bei Prüfläufen mit 429; Läufe mit Pause von mehreren Sekunden je Seite fahren.
+- Sicherung vor der Änderung: `/var/www/_backups/lespoir/nginx-lespoir.laconis.be.pre-csp-20261206` (Server).
 
 ## Besonderheiten
 

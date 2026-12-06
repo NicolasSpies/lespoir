@@ -18,6 +18,7 @@ server {
     listen 80;
     listen [::]:80;
     server_name lespoir.laconis.be;
+    include snippets/security-headers-embed.conf;
 
     location ^~ /.well-known/acme-challenge/ { root /var/www/certbot; default_type "text/plain"; }
     location / { return 301 https://$host$request_uri; }
@@ -34,20 +35,21 @@ server {
 
     root /var/www/lespoir/client;
 
-    add_header X-Content-Type-Options   "nosniff" always;
-    add_header X-Frame-Options          "SAMEORIGIN" always;
-    add_header Referrer-Policy          "strict-origin-when-cross-origin" always;
-    add_header Permissions-Policy       "geolocation=(), microphone=(), camera=(), interest-cohort=()" always;
-    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    include snippets/security-headers-embed.conf;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lespoir.contentcore.app; font-src 'self' data:; connect-src 'self' https://lespoir.contentcore.app; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://lespoir.contentcore.app; frame-ancestors 'self'" always;
 
     # Hashed, content-addressed build assets — immutable
     location /assets/ {
+        include snippets/security-headers-embed.conf;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lespoir.contentcore.app; font-src 'self' data:; connect-src 'self' https://lespoir.contentcore.app; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://lespoir.contentcore.app; frame-ancestors 'self'" always;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
         try_files $uri =404;
     }
 
     # Public static files shipped in client/ (favicon, fonts, images, css/js, robots, …)
     location ~* \.(ico|webmanifest|svg|jpg|jpeg|png|webp|avif|gif|woff2?|ttf|otf|css|js|txt|xml)$ {
+        include snippets/security-headers-embed.conf;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lespoir.contentcore.app; font-src 'self' data:; connect-src 'self' https://lespoir.contentcore.app; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://lespoir.contentcore.app; frame-ancestors 'self'" always;
         add_header Cache-Control "public, max-age=86400" always;
         try_files $uri @node;
     }
@@ -56,7 +58,9 @@ server {
 
     # SSR Node process + micro-cache
     location @node {
-        include snippets/astro-cache.conf;
+        include snippets/security-headers-embed.conf;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lespoir.contentcore.app; font-src 'self' data:; connect-src 'self' https://lespoir.contentcore.app; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://lespoir.contentcore.app; frame-ancestors 'self'" always;
+        include snippets/cc-html-cache.conf;   # CACHE-LIVE: Zone je Mandant, kein alter Stand bei Ablauf
         proxy_pass http://127.0.0.1:4325;
         proxy_http_version 1.1;
         proxy_set_header Host              $host;
