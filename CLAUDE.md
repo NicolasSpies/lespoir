@@ -11,7 +11,7 @@ Dieses Repo nutzt den Skill `laconis-frontend` aus dem Plugin `laconis`. Seine R
 
 ## ContentCore
 
-- Mandant: offen (Host lespoir.contentcore.app)
+- Mandant: 8 (`l-espoir-asbl`, Host lespoir.contentcore.app)
 - CC-Modus: Live (abgeleitet am 20.11.2026: Kundin pflegt Inhalte in CC, Seite öffentlich; Test nur bei reiner Vorschau ohne Kundendomain, im Zweifel Live). Keine Testdaten, Formulare nie absenden.
 - API-Adresse: aus `.env` (Wert nicht hier eintragen)
 
